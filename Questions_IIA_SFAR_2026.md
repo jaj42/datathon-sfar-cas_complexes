@@ -10,25 +10,25 @@ Abréviations : IIA = infection intra-abdominale ; BLSE = β-lactamase à spectr
 
 ## Questions
 
-**Question 1.** Un homme de 68 ans est admis pour une péritonite stercorale sur perforation sigmoïdienne. Il est en choc septique sous noradrénaline. Quelle est la stratégie de contrôle de la source recommandée ?
+**Question 1.** J'ai un patient de 68 ans qui arrive des urgences avec une péritonite stercorale sur une perforation du sigmoïde. Il est sous noradrénaline et la pression tient à peine. On le monte au bloc tout de suite ou on le stabilise d'abord en réa ? Et qu'est-ce qu'on attend du chirurgien pendant l'intervention ?
 
-**Question 2.** Pendant l'intervention, l'instabilité hémodynamique de ce patient persiste malgré une réanimation optimale. Que suggèrent les experts quant au type de chirurgie et à la suite de la prise en charge chirurgicale ?
+**Question 2.** Au bloc, il ne se stabilise pas : la noradrénaline continue de monter malgré le remplissage. Le chirurgien veut tout faire en un temps. Qu'est-ce que je lui propose ?
 
-**Question 3.** Une patiente opérée d'une colectomie il y a 6 jours présente une collection péri-anastomotique accessible, compatible avec une fistule. Elle est hémodynamiquement stable. Quelle est la prise en charge de première intention ?
+**Question 3.** Une patiente opérée d'une colectomie il y a 6 jours devient fébrile. Le scanner montre une collection au contact de l'anastomose, probablement une fistule. Elle est stable sur le plan hémodynamique. Le chirurgien hésite à la reprendre. On fait quoi en premier ?
 
-**Question 4.** Quelle antibiothérapie probabiliste est recommandée pour une IIA communautaire sans sepsis ni choc septique, chez un patient non allergique ? Faut-il couvrir les entérobactéries BLSE ?
+**Question 4.** Perforation d'ulcère chez un homme de 45 ans sans antécédent, pas de sepsis, pas d'allergie. Je mets quoi comme antibiotique ? Est-ce que je dois couvrir les BLSE au cas où ?
 
-**Question 5.** Comment l'antibiothérapie probabiliste d'une IIA communautaire est-elle adaptée en cas de choc septique ? Citez les principaux facteurs de risque de portage d'entérobactérie BLSE.
+**Question 5.** Péritonite communautaire chez une dame de 72 ans, cette fois en choc septique. Je change d'antibiothérapie ? Qu'est-ce qui devrait me faire partir sur un carbapénème ?
 
-**Question 6.** Quelle antibiothérapie probabiliste est recommandée pour un premier épisode d'IIA associée aux soins, en l'absence de facteur de risque de BMR ? Quelle alternative les experts proposent-ils, et dans quelle situation ?
+**Question 6.** Un patient hospitalisé depuis 10 jours en médecine fait une péritonite sur perforation colique. C'est son premier épisode et il n'a pas de facteur de risque de BMR. Je lui mets pipéracilline-tazobactam + amikacine comme on faisait avant ? Et si notre labo ne sait pas doser le céfépime ?
 
-**Question 7.** Dans une IIA associée aux soins, quand faut-il recourir à un carbapénème en probabiliste ? Citez des facteurs de risque de BMR.
+**Question 7.** Péritonite associée aux soins chez un patient en choc. Son seul facteur de risque de BMR, c'est une C3G il y a 6 semaines. Un seul facteur, ça suffit pour sortir le méropénème ? Et quels sont les autres facteurs de risque à rechercher ?
 
-**Question 8.** Une fois la source contrôlée, quelle durée d'antibiothérapie est recommandée dans les situations suivantes : appendicite aiguë compliquée ; IIA communautaire compliquée hors appendicite ; IIA associée aux soins sans sepsis ; IIA associée aux soins avec sepsis ou choc septique ; complication postopératoire ?
+**Question 8.** La source est contrôlée et le patient va mieux. J'arrête les antibiotiques quand ? Je pense à l'appendicite compliquée, à la péritonite communautaire, à la péritonite associée aux soins avec ou sans sepsis, et à la complication postopératoire.
 
-**Question 9.** Quels examens ou gestes ne sont pas recommandés de façon systématique au cours des 5 premiers jours postopératoires d'une IIA ? Où doit être pris en charge un patient présentant une IIA avec sepsis ou choc septique ?
+**Question 9.** Un patient sort du bloc après une péritonite, il est en sepsis. Où est-ce qu'il doit aller ? Et les premiers jours, est-ce que je demande une PCT et une CRP tous les matins, des cultures du liquide de drain et une relaparotomie programmée à 48 h ?
 
-**Question 10.** Une patiente présente une complication postopératoire d'IIA, avec une instabilité hémodynamique sous antibiothérapie, et des levures à l'examen direct du liquide péritonéal. Quelle est la conduite à tenir antifongique ? Précisez la molécule, la durée et les modalités d'arrêt.
+**Question 10.** On a repris une patiente pour une complication après une péritonite. Elle reste instable sous antibiotiques, et le labo appelle : levures à l'examen direct du liquide péritonéal. Je démarre un antifongique ? Lequel, pour combien de temps, et quand est-ce que je peux l'arrêter ?
 
 ---
 
