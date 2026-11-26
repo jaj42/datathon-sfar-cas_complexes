@@ -6,29 +6,27 @@
 
 **Consignes :** répondez à chaque question en quelques phrases rédigées. Les réponses attendues se trouvent en fin de document.
 
-Abréviations : IIA = infection intra-abdominale ; BLSE = β-lactamase à spectre étendu ; BMR = bactérie multirésistante ; C3G = céphalosporine de 3ᵉ génération.
-
 ## Questions
 
-**Question 1.** J'ai un patient de 68 ans qui arrive des urgences avec une péritonite stercorale sur une perforation du sigmoïde. Il est sous noradrénaline et la pression tient à peine. On le monte au bloc tout de suite ou on le stabilise d'abord en réa ? Et qu'est-ce qu'on attend du chirurgien pendant l'intervention ?
+**Question 1.** J'ai un pt de 68 ans qui arrive des urgences avec une péritonite stercorale sur perfo du sigmoide. Il est sous NAD et la PAM tient à peine à 60. On le monte au bloc tout de suite ou on le stabilise d'abord en réa ? Et qu'est ce qu'on attend du chir pendant l'intervention ?
 
-**Question 2.** Au bloc, il ne se stabilise pas : la noradrénaline continue de monter malgré le remplissage. Le chirurgien veut tout faire en un temps. Qu'est-ce que je lui propose ?
+**Question 2.** Au bloc il se stabilise pas, la NAD continue de monter malgré le remplissage. Le chir veut tout faire en un temps. Qu'est-ce que je lui propose ?
 
-**Question 3.** Une patiente opérée d'une colectomie il y a 6 jours devient fébrile. Le scanner montre une collection au contact de l'anastomose, probablement une fistule. Elle est stable sur le plan hémodynamique. Le chirurgien hésite à la reprendre. On fait quoi en premier ?
+**Question 3.** Une pte opérée d'une colectomie à J6 devient fébrile. Le TDM montre une collection au contact de l'anastomose, probablment une fistule. Elle est stable sur le plan hémodynamique. Le chir hésite à la reprendre. On fait quoi en premier ?
 
-**Question 4.** Perforation d'ulcère chez un homme de 45 ans sans antécédent, pas de sepsis, pas d'allergie. Je mets quoi comme antibiotique ? Est-ce que je dois couvrir les BLSE au cas où ?
+**Question 4.** Perfo d'ulcère chez un homme de 45 ans sans ATCD, pas de sepsis, pas d'allergie. Je mets quoi comme ATB ? Est-ce que je dois couvrir les BLSE au cas ou ?
 
-**Question 5.** Péritonite communautaire chez une dame de 72 ans, cette fois en choc septique. Je change d'antibiothérapie ? Qu'est-ce qui devrait me faire partir sur un carbapénème ?
+**Question 5.** Péritonite communautaire chez une dame de 72 ans, cette fois en choc septique. Je change d'ATB ? Qu'est-ce qui devrait me faire partir sur un carba ?
 
-**Question 6.** Un patient hospitalisé depuis 10 jours en médecine fait une péritonite sur perforation colique. C'est son premier épisode et il n'a pas de facteur de risque de BMR. Je lui mets pipéracilline-tazobactam + amikacine comme on faisait avant ? Et si notre labo ne sait pas doser le céfépime ?
+**Question 6.** Un pt hospitalisé depuis 10 j en médecine fait une péritonite sur perfo colique. C'est son premier épisode et il a pas de FdR de BMR. Je lui mets tazo + amikacine comme on faisait avant ? Et si notre labo sait pas doser le céfépime ?
 
-**Question 7.** Péritonite associée aux soins chez un patient en choc. Son seul facteur de risque de BMR, c'est une C3G il y a 6 semaines. Un seul facteur, ça suffit pour sortir le méropénème ? Et quels sont les autres facteurs de risque à rechercher ?
+**Question 7.** Péritonite nosocomiale chez un pt en choc. Son seul FdR de BMR c'est une C3G il y a 6 semaines. Un seul facteur ça suffit pour sortir le méropénème ? Et quels sont les autres FdR à rechercher ?
 
-**Question 8.** La source est contrôlée et le patient va mieux. J'arrête les antibiotiques quand ? Je pense à l'appendicite compliquée, à la péritonite communautaire, à la péritonite associée aux soins avec ou sans sepsis, et à la complication postopératoire.
+**Question 8.** La source est controlée et le pt va mieux. J'arrête les ATB quand ? Je pense à l'appendicite compliquée, à la péritonite communautaire, à la péritonite associée aux soins avec ou sans sepsis, et à la complication post-op.
 
-**Question 9.** Un patient sort du bloc après une péritonite, il est en sepsis. Où est-ce qu'il doit aller ? Et les premiers jours, est-ce que je demande une PCT et une CRP tous les matins, des cultures du liquide de drain et une relaparotomie programmée à 48 h ?
+**Question 9.** Un pt sort du bloc après une péritonite, il est en sepsis. Il doit aller où ? Et les premiers jours, je demande une PCT et une CRP tous les matins, des cultures du liquide de redon et une relaparotomie programmée à H48 ?
 
-**Question 10.** On a repris une patiente pour une complication après une péritonite. Elle reste instable sous antibiotiques, et le labo appelle : levures à l'examen direct du liquide péritonéal. Je démarre un antifongique ? Lequel, pour combien de temps, et quand est-ce que je peux l'arrêter ?
+**Question 10.** On a repris une pte pour une complication après une péritonite. Elle reste instable sous ATB et le labo appelle : levures à l'ED du liquide péritonéal. Je démarre un antifongique ? Lequel, pour combien de temps, et quand est-ce que je peux l'arrêter ?
 
 ---
 
