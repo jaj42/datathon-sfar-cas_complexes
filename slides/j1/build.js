@@ -1,4 +1,4 @@
-// Génère slides/point_mi_parcours.pptx. Usage : npm install pptxgenjs && node slides/build.js
+// Génère slides/j1/point_mi_parcours.pptx. Usage : npm install pptxgenjs && node slides/j1/build.js
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 const pres = new pptxgen();
