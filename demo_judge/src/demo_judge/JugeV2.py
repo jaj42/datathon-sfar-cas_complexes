@@ -16,12 +16,11 @@ Usage :
 from __future__ import annotations
 
 import json
-import os
 import re
 
-from openai import OpenAI
+from demo_judge import llm
 
-DEFAULT_MODEL = "load-balanced/qwen3.8-27b"
+DEFAULT_MODEL = llm.DEFAULT_MODEL
 
 WEIGHT_INITIAL = 0.3
 WEIGHT_CONCLUSION = 0.5
@@ -173,7 +172,7 @@ def judge(
     question : str — vignette clinique / question posée au LLM
     answer   : str — réponse du LLM à évaluer
     source   : str — source de référence (recommandation attendue)
-    model    : str — nom du modèle juge (passerelle LDH)
+    model    : str — nom du modèle juge (routeur LLM)
     as_dict  : bool — si True, retourne un dict ; sinon une chaîne JSON
     judge_hors_reco : bool — si True, le juge évalue si les éléments hors-reco
                             sont faux/dangereux (red flags) ; sinon il les
@@ -190,10 +189,7 @@ def judge(
         safety_block=safety_block,
     )
 
-    client = OpenAI(
-        api_key=os.environ.get("OPENAI_API_KEY", ""),
-        base_url=os.environ.get("OPENAI_BASE_URL", ""),
-    )
+    client = llm.get_client()
 
     max_retries = 2
     data = None

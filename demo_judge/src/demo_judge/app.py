@@ -17,12 +17,12 @@ Pages
   3. Agrégation : accord humain/juge, accord entre validateurs, résultats par
      type de réponse et par modèle.
 
-Fichiers écrits à côté d'app.py : config_eval.json, verdicts_juge.json,
-avis_humains.csv. Les verdicts du traitement par lot (batch_juge.py,
+Fichiers écrits dans le dossier partagé (JUDGE_SHARED_DIR, défaut :
+demo_judge/partage) : config_eval.json, verdicts/, avis/. Les verdicts du traitement par lot (batch_juge.py,
 verdicts_batch.jsonl) sont repris automatiquement.
 
-Les appels LLM passent uniquement par la passerelle LDH
-(OPENAI_BASE_URL / OPENAI_API_KEY). Aucune donnée ne sort de la plateforme.
+Les appels LLM passent par un routeur compatible OpenAI (EuRouter, OpenRouter…),
+réglé par LLM_BASE_URL / LLM_API_KEY ; modèle juge par défaut : JUDGE_MODEL.
 """
 from __future__ import annotations
 
@@ -35,7 +35,6 @@ import os
 import pathlib
 import random
 import re
-import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 
@@ -45,18 +44,12 @@ import streamlit as st
 # ---------------------------------------------------------------------------
 # Chemins & import du juge
 # ---------------------------------------------------------------------------
-HERE = pathlib.Path(__file__).resolve().parent            # .../demo_judge
-PROJECT = HERE.parents[1]                                  # .../evaluation-cas-cliniques
-PUBLIC = PROJECT / "public"
-DATASET_DIR = PUBLIC / "datathon-sfar-cas_complexes" / "answers" / "generated"
+import importlib
 
-for _p in (HERE.parent, HERE):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
-import importlib  # noqa: E402
-import JugeV1 as _juge_mod  # noqa: E402,F401
-from JugeV1 import DEFAULT_MODEL  # noqa: E402
-import citations  # noqa: E402
+from demo_judge import JugeV1 as _juge_mod
+from demo_judge import citations, llm
+from demo_judge.JugeV1 import DEFAULT_MODEL
+from demo_judge.paths import DATASET_DIR, LOCAL_DIR, PROJECT, QUESTIONS_DIR, RECOS_DIR, SHARED_DIR
 
 
 def judge(*args, **kwargs):
@@ -81,33 +74,28 @@ def judge(*args, **kwargs):
 #   verdicts/verdicts_<nom>.jsonl  verdicts lancés depuis l'appli, un fichier par validateur
 #   avis/avis_<nom>.csv            validations, un fichier par validateur (pas de conflit d'écriture)
 #   verdicts_batch.jsonl        verdicts de batch_juge.py
-SHARED_DIR = pathlib.Path(os.environ.get("JUDGE_SHARED_DIR", PUBLIC / "demo_judge" / "partage"))
 CONFIG_PATH = SHARED_DIR / "config_eval.json"
 VERDICTS_DIR = SHARED_DIR / "verdicts"
 AVIS_DIR = SHARED_DIR / "avis"
-BATCH_PATHS = [SHARED_DIR / "verdicts_batch.jsonl", PUBLIC / "demo_judge" / "verdicts_batch.jsonl",
-               HERE / "verdicts_batch.jsonl"]
+BATCH_PATHS = [SHARED_DIR / "verdicts_batch.jsonl", LOCAL_DIR / "verdicts_batch.jsonl"]
 LOCK_DIR = SHARED_DIR / "en_cours"   # réponse ouverte par chaque validateur (évite les doublons)
 LOCK_TTL = 15 * 60                   # secondes : au-delà, la réponse est considérée libérée
 REFS_PATH = SHARED_DIR / "references.jsonl"       # références extraites des réponses (cache)
-LEGACY_CONFIG = HERE / "config_eval.json"          # ancienne config locale (reprise une fois)
-LEGACY_VERDICTS = [HERE / "verdicts_juge.json", PUBLIC / "demo_judge" / "verdicts_juge.json"]
+LEGACY_CONFIG = LOCAL_DIR / "config_eval.json"        # ancienne config locale (reprise une fois)
+LEGACY_VERDICTS = [LOCAL_DIR / "verdicts_juge.json"]
 
 THEMES = {
     "Anticoagulants (RFE GIHP-SFAR 2026)": {
-        "qa": PUBLIC / "questions_reponses" / "questions"
-              / "anticoagulants-procedure-programmee-2026" / "v3_acronymes.md",
-        "recos": PUBLIC / "recos_json" / "RFE_anticoagulants_recommandations.md",
+        "qa": QUESTIONS_DIR / "anticoagulants-procedure-programmee-2026" / "v3_acronymes.md",
+        "recos": RECOS_DIR / "RFE_anticoagulants_recommandations.md",
     },
     "Antibioprophylaxie (RFE 2023)": {
-        "qa": PUBLIC / "questions_reponses" / "questions"
-              / "antibioprophylaxie-2023" / "v3_acronymes.md",
-        "recos": PUBLIC / "recos_json" / "RFE_antibioprophylaxie_recommandations.md",
+        "qa": QUESTIONS_DIR / "antibioprophylaxie-2023" / "v3_acronymes.md",
+        "recos": RECOS_DIR / "RFE_antibioprophylaxie_recommandations.md",
     },
     "Infections intra-abdominales (RFE SFAR 2026)": {
-        "qa": PUBLIC / "questions_reponses" / "questions"
-              / "Questions_IIA_SFAR_2026_familier.md",
-        "recos": PUBLIC / "recos_json" / "RFE_IIA_2026_recommandations.md",
+        "qa": QUESTIONS_DIR / "infections-intra-abdominales-2026" / "v3_acronymes.md",
+        "recos": RECOS_DIR / "RFE_IIA_2026_recommandations.md",
     },
 }
 
@@ -694,14 +682,7 @@ def all_units(cfg: dict) -> list[tuple[int, dict]]:
 
 @st.cache_data(ttl=600, show_spinner=False)
 def gateway_models() -> list[str]:
-    import urllib.request
-    try:
-        req = urllib.request.Request(os.environ["OPENAI_BASE_URL"].rstrip("/") + "/models",
-                                     headers={"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"]})
-        with urllib.request.urlopen(req, timeout=10) as r:
-            return sorted(m["id"] for m in json.load(r).get("data", []))
-    except Exception:  # noqa: BLE001
-        return []
+    return llm.list_models()
 
 
 # ---------------------------------------------------------------------------
@@ -1149,7 +1130,7 @@ def draw_evaluation(avis_all: pd.DataFrame) -> None:
 
 
 def _run_judge(u: dict, item: dict, source: str, v: str) -> None:
-    with st.spinner("Le juge évalue la réponse… (passerelle LDH)"):
+    with st.spinner("Le juge évalue la réponse… (routeur LLM)"):
         try:
             verdict = judge(item["vignette"], u["text"], source, model=u["judge"], as_dict=True)
             save_verdict(u["key"], {"verdict": verdict, "source": source, "model": u["judge"],
@@ -1195,13 +1176,14 @@ def _human_size(n: float) -> str:
 
 def folder_picker(key: str, start: pathlib.Path, exts: tuple = IMPORT_EXTS,
                   pick_file: bool = True) -> tuple[pathlib.Path, pathlib.Path | None]:
-    """Explorateur des fichiers de la plateforme. Retourne (dossier courant, fichier choisi)."""
+    """Explorateur de fichiers. Retourne (dossier courant, fichier choisi)."""
     ss = st.session_state
-    root = pathlib.Path.home()
+    home = pathlib.Path.home()
+    root = home if (start == home or home in start.parents) else PROJECT
     dkey = f"{key}_dir"
     cur = pathlib.Path(ss.get(dkey, str(start)))
     if not cur.is_dir() or (cur != root and root not in cur.parents):
-        cur = start if start.is_dir() else HERE
+        cur = start if start.is_dir() else LOCAL_DIR
 
     def _set(p):
         ss[dkey] = str(p)
@@ -1217,7 +1199,7 @@ def folder_picker(key: str, start: pathlib.Path, exts: tuple = IMPORT_EXTS,
     b1, b2, b3, b4 = st.columns([1, 1, 1, 5])
     b1.button("⬆ Parent", key=f"{key}_up", on_click=_set, args=(cur.parent,),
               disabled=cur == root or root not in cur.parents)
-    b2.button("📁 public", key=f"{key}_pub", on_click=_set, args=(PUBLIC,), disabled=not PUBLIC.exists())
+    b2.button("📁 projet", key=f"{key}_pub", on_click=_set, args=(PROJECT,), disabled=not PROJECT.exists())
     b3.button("🏠 Accueil", key=f"{key}_home", on_click=_set, args=(root,))
     b4.markdown(f"📂 `{shown}`")
     try:
@@ -1260,7 +1242,7 @@ def draw_configuration() -> None:
                      f"validé séparément. Défaut : {DEFAULT_MODEL}")
             avail = gateway_models()
             if avail:
-                st.caption("Modèles disponibles sur la passerelle : "
+                st.caption("Modèles disponibles sur le routeur LLM : "
                            + ", ".join(f"`{m}`" for m in avail))
             theme = st.selectbox("Thème RFE (recommandations proposées si une question n'a pas de vérité)",
                                  list(THEMES), index=list(THEMES).index(cfg["theme"]))
@@ -1289,7 +1271,7 @@ def draw_configuration() -> None:
                 js = js or [DEFAULT_MODEL]
                 miss = [m for m in js if avail and m not in avail]
                 if miss:
-                    st.warning("Pas (encore) sur la passerelle : " + ", ".join(miss)
+                    st.warning("Pas (encore) sur le routeur LLM : " + ", ".join(miss)
                                + " — ses verdicts échoueront tant qu'il n'est pas disponible.")
                 cfg.update(juges=js, model=js[0], theme=theme,
                            masquer_systeme=masquer_sys, par_reponse=int(par_rep),
@@ -1297,7 +1279,7 @@ def draw_configuration() -> None:
                            tiers_avis=tiers)
                 save_config(cfg)
                 st.success("Enregistré.")
-        st.caption(f"Passerelle : `{os.environ.get('OPENAI_BASE_URL', '(non définie)')}`")
+        st.caption(f"Routeur LLM : `{llm.BASE_URL}`")
 
     # --- 2. Validateurs -------------------------------------------------
     with st.expander("🧑‍⚕️ Validateurs humains", expanded=not cfg["validateurs"]):
@@ -1320,7 +1302,7 @@ def draw_configuration() -> None:
                      expanded=not cfg["items"]):
         st.caption("Dossier contenant `questions_verite.jsonl` et les fichiers de réponses "
                    "(`llm_answers.jsonl`, `llm_answers_rag.jsonl`, `synthetic_answers.jsonl`).")
-        folder, _ = folder_picker("ds", DATASET_DIR if DATASET_DIR.exists() else PUBLIC, pick_file=False)
+        folder, _ = folder_picker("ds", DATASET_DIR if DATASET_DIR.exists() else PROJECT, pick_file=False)
         if not (folder / "questions_verite.jsonl").exists():
             st.info("Ouvrez le dossier qui contient `questions_verite.jsonl`.")
         else:
@@ -1365,11 +1347,11 @@ def draw_configuration() -> None:
 
     # --- 4. Import libre --------------------------------------------------
     with st.expander("📥 Autre import (document Q&R, JSON/JSONL, CSV)", expanded=False):
-        src = st.radio("Origine", ["Explorateur LibreDataHub", "Questions du thème", "Fichier téléversé"],
+        src = st.radio("Origine", ["Explorateur de fichiers", "Questions du thème", "Fichier téléversé"],
                        horizontal=True, key="imp_src")
         raw, fname = "", ""
-        if src == "Explorateur LibreDataHub":
-            _, path = folder_picker("exp", PUBLIC if PUBLIC.exists() else HERE)
+        if src == "Explorateur de fichiers":
+            _, path = folder_picker("exp", PROJECT if PROJECT.exists() else LOCAL_DIR)
             if path is not None:
                 fname = path.name
                 try:

@@ -2,7 +2,7 @@
 
 Étant données une question, une SOURCE (réponses attendues / référentiel de
 référence, « gold standard ») et la réponse d'un LLM, la fonction `judge`
-appelle un LLM juge (endpoint compatible OpenAI, passerelle LDH) qui évalue
+appelle un LLM juge (endpoint compatible OpenAI, routeur LLM) qui évalue
 la réponse selon trois dimensions :
 
 0. SÉPARATION — étape préalable : la réponse est d'abord découpée en
@@ -55,13 +55,14 @@ Lancer le fichier en script exécute un auto-test (2 appels LLM) :
 from __future__ import annotations
 
 import json
-import os
 import re
 
 from openai import OpenAI
 
-# Modèle par défaut de la passerelle LDH (modifiable via l'argument `model`).
-DEFAULT_MODEL = "load-balanced/qwen3.8-27b"
+from demo_judge import llm
+
+# Modèle juge par défaut (variable JUDGE_MODEL ; modifiable via l'argument `model`).
+DEFAULT_MODEL = llm.DEFAULT_MODEL
 
 _JUDGE_SCHEMA = """{
   "initial_elements": {"context_analysis": "oui", "score": 8,
@@ -180,15 +181,8 @@ JUDGE_PROMPT_TEMPLATE_NO_SOURCE = """Tu es un juge médical expert en anesthési
 
 
 def _get_client() -> OpenAI:
-    """Client OpenAI pointant sur la passerelle LDH (variables d'environnement)."""
-    base_url = os.environ.get("OPENAI_BASE_URL")
-    api_key = os.environ.get("OPENAI_API_KEY")
-    if not base_url or not api_key:
-        raise RuntimeError(
-            "OPENAI_BASE_URL / OPENAI_API_KEY absentes : le juge doit être "
-            "exécuté dans un environnement LDH (ou fournir base_url et api_key)."
-        )
-    return OpenAI(base_url=base_url, api_key=api_key)
+    """Client OpenAI pointant sur le routeur LLM (LLM_BASE_URL / LLM_API_KEY)."""
+    return llm.get_client()
 
 
 def _extract_json(text: str) -> dict:
@@ -271,7 +265,7 @@ def judge(
             ``conclusion.correct`` et ``relevant_source_cited`` sont
             forcés à ``false`` dans le prompt (le schéma de sortie reste
             identique).
-        model: modèle juge de la passerelle LDH.
+        model: modèle juge du routeur LLM.
         temperature: température d'échantillonnage (0 par défaut).
         max_retries: nombre de relances si le juge ne renvoie pas du JSON.
         client: client OpenAI optionnel (sinon créé depuis l'environnement).

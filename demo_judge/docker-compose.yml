@@ -1,0 +1,31 @@
+x-judge: &judge
+  build: .
+  image: demo-judge
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    LLM_BASE_URL: ${LLM_BASE_URL:-https://api.eurouter.ai/api/v1}
+    LLM_API_KEY: ${LLM_API_KEY:-}
+    JUDGE_MODEL: ${JUDGE_MODEL:-qwen3-30b-a3b-instruct}
+    JUDGE_PROJECT_DIR: /data/project
+    JUDGE_SHARED_DIR: /data/partage
+  volumes:
+    - ./partage:/data/partage
+    - ../answers:/data/project/answers:ro
+    - ../questions:/data/project/questions:ro
+    - ../rfe:/data/project/rfe:ro
+
+services:
+  app:
+    <<: *judge
+    ports:
+      - "8501:8501"
+    restart: unless-stopped
+
+  # docker compose run --rm batch --lot --dry-run
+  batch:
+    <<: *judge
+    profiles: [batch]
+    entrypoint: ["demo-judge-batch"]
+    command: ["--summary"]

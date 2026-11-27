@@ -13,19 +13,17 @@ Layout de l'écran Évaluation (de haut en bas) :
   - Option A/B pour le jugement des éléments hors-recommandation
   - Saisie de vignettes personnalisées
   - Saisie de solutions A / B à évaluer
-  - Import de données (JSON batch / texte configuré) depuis public/
+  - Import de données (JSON batch / texte configuré) depuis le dossier du projet
 
-Lancé par Streamlit. Les appels LLM passent uniquement par la passerelle LDH
-(OPENAI_BASE_URL / OPENAI_API_KEY). Aucune donnée ne sort de la plateforme.
+Lancé par Streamlit. Les appels LLM passent par un routeur compatible OpenAI
+(LLM_BASE_URL / LLM_API_KEY).
 """
 from __future__ import annotations
 
 import csv
 import json
-import os
 import pathlib
 import re
-import sys
 from datetime import datetime, timezone
 
 import streamlit as st
@@ -33,35 +31,30 @@ import altair as alt
 import pandas as pd
 
 # ---------------------------------------------------------------------------
-# Chemins & import du juge (JugeV2 dans le même répertoire)
+# Chemins & import du juge
 # ---------------------------------------------------------------------------
-HERE = pathlib.Path(__file__).resolve().parent            # .../personal/demo_judge
-PROJECT = HERE.parents[1]                                  # .../evaluation-cas-cliniques
-PUBLIC = PROJECT / "public"
+from demo_judge import llm  # noqa: E402
+from demo_judge.JugeV2 import judge, DEFAULT_MODEL  # noqa: E402
+from demo_judge.paths import LOCAL_DIR as HERE, PROJECT as PUBLIC, QUESTIONS_DIR, RECOS_DIR  # noqa: E402
 
-sys.path.insert(0, str(HERE))
-from JugeV2 import judge, DEFAULT_MODEL  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Données prédéfinies (thèmes RFE)
 # ---------------------------------------------------------------------------
 THEMES = {
     "Anticoagulants (RFE GIHP-SFAR 2026)": {
-        "qa": PUBLIC / "questions_reponses" / "questions"
-              / "anticoagulants-procedure-programmee-2026" / "v3_acronymes.md",
-        "recos": PUBLIC / "recos_json" / "RFE_anticoagulants_recommandations.md",
+        "qa": QUESTIONS_DIR / "anticoagulants-procedure-programmee-2026" / "v3_acronymes.md",
+        "recos": RECOS_DIR / "RFE_anticoagulants_recommandations.md",
         "has_question_key": True,
     },
     "Antibioprophylaxie (RFE 2023)": {
-        "qa": PUBLIC / "questions_reponses" / "questions"
-              / "antibioprophylaxie-2023" / "v3_acronymes.md",
-        "recos": PUBLIC / "recos_json" / "RFE_antibioprophylaxie_recommandations.md",
+        "qa": QUESTIONS_DIR / "antibioprophylaxie-2023" / "v3_acronymes.md",
+        "recos": RECOS_DIR / "RFE_antibioprophylaxie_recommandations.md",
         "has_question_key": False,
     },
     "Infections intra-abdominales (RFE SFAR 2026)": {
-        "qa": PUBLIC / "questions_reponses" / "questions"
-              / "Questions_IIA_SFAR_2026_familier.md",
-        "recos": PUBLIC / "recos_json" / "RFE_IIA_2026_recommandations.md",
+        "qa": QUESTIONS_DIR / "infections-intra-abdominales-2026" / "v3_acronymes.md",
+        "recos": RECOS_DIR / "RFE_IIA_2026_recommandations.md",
         "has_question_key": True,
     },
 }
@@ -163,7 +156,7 @@ def _fmt_bool(flag: bool) -> str:
 
 def run_judge(question: str, answer: str, source: str, model: str,
               judge_hors_reco: bool = False) -> dict:
-    """Appelle le juge JugeV2 (passerelle LDH) et retourne le verdict (dict)."""
+    """Appelle le juge JugeV2 (routeur LLM) et retourne le verdict (dict)."""
     return judge(question, answer, source, model=model, as_dict=True,
                  judge_hors_reco=judge_hors_reco)
 
@@ -515,7 +508,7 @@ def draw_evaluation() -> None:
         if not reponse:
             st.error("Aucune réponse à évaluer.")
         else:
-            with st.spinner("Le juge évalue la réponse… (appels LLM LDH)"):
+            with st.spinner("Le juge évalue la réponse… (routeur LLM)"):
                 try:
                     verdict = run_judge(vignette, reponse, source, model, judge_hors_reco)
                     st.session_state.verdict = verdict
@@ -668,10 +661,10 @@ def draw_configuration() -> None:
             "Modèle utilisé comme juge",
             value=st.session_state.model_juge,
             key="cfg_model",
-            help="ID du modèle via la passerelle LDH (OPENAI_BASE_URL). "
+            help="ID du modèle sur le routeur LLM (LLM_BASE_URL). "
                  f"Défaut : {DEFAULT_MODEL}",
         )
-        st.caption(f"Passerelle : `{os.environ.get('OPENAI_BASE_URL', '(non définie)')}`")
+        st.caption(f"Routeur LLM : `{llm.BASE_URL}`")
 
     st.divider()
 

@@ -16,7 +16,7 @@ import pathlib
 import re
 from datetime import datetime, timezone
 
-import JugeV1
+from demo_judge import JugeV1
 
 PROMPT = """Tu aides un médecin à vérifier les CITATIONS d'une réponse médicale.
 

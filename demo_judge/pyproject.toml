@@ -1,0 +1,20 @@
+[project]
+name = "demo-judge"
+version = "0.1.0"
+description = "Démo « LLM as a judge » pour l'évaluation de réponses cliniques (datathon SFAR)"
+requires-python = ">=3.12"
+dependencies = [
+    "altair>=5",
+    "openai>=1.40",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    "streamlit>=1.40",
+]
+
+[project.scripts]
+demo-judge = "demo_judge.cli:app"
+demo-judge-batch = "demo_judge.batch_juge:main"
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"

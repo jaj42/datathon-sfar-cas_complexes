@@ -8,17 +8,17 @@ un arrêt n'est pas grave, une relance reprend là où le script s'est arrêté
 
 Le plus simple : juger exactement le lot chargé dans l'appli, avec les juges
 déclarés dans l'appli (Configuration) :
-    python3 batch_juge.py --lot --dry-run        # compte ce qui reste à juger
-    python3 batch_juge.py --lot --per-group 2    # pilote : 2 réponses par groupe
-    python3 batch_juge.py --lot --workers 4      # tout le reste
-    python3 batch_juge.py --summary              # tableau de synthèse (+ CSV)
-    python3 batch_juge.py --lot --refs           # pré-calcule les références citées (aide
+    uv run demo-judge-batch --lot --dry-run      # compte ce qui reste à juger
+    uv run demo-judge-batch --lot --per-group 2  # pilote : 2 réponses par groupe
+    uv run demo-judge-batch --lot --workers 4    # tout le reste
+    uv run demo-judge-batch --summary            # tableau de synthèse (+ CSV)
+    uv run demo-judge-batch --lot --refs         # pré-calcule les références citées (aide
                                                  # à la validation de la citation)
 
 Sans --lot : tout le jeu du datathon, filtrable (--conditions, --versions,
 --modeles) ; juges choisis par --juges (défaut : celui de JugeV1).
-Les verdicts sont écrits dans public/demo_judge/partage/verdicts_batch.jsonl,
-lu automatiquement par toutes les instances de l'appli.
+Les verdicts sont écrits dans <JUDGE_SHARED_DIR>/verdicts_batch.jsonl (défaut :
+demo_judge/partage), lu automatiquement par toutes les instances de l'appli.
 """
 from __future__ import annotations
 
@@ -33,14 +33,10 @@ import time
 from collections import defaultdict
 from datetime import datetime, timezone
 
-HERE = pathlib.Path(__file__).resolve().parent
-PROJECT = HERE.parents[1]
-for _p in (HERE.parent, HERE):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
+from demo_judge import paths
 
-DATA = PROJECT / "public" / "datathon-sfar-cas_complexes" / "answers" / "generated"
-SHARED = PROJECT / "public" / "demo_judge" / "partage"
+DATA = paths.DATASET_DIR
+SHARED = paths.SHARED_DIR
 SOURCES = {
     "sans_contexte": "llm_answers.jsonl",
     "rag": "llm_answers_rag.jsonl",
@@ -165,7 +161,7 @@ def summary(out: pathlib.Path) -> None:
 
 
 def extract_all_refs(units: list[dict], path: pathlib.Path, workers: int, dry: bool) -> None:
-    import citations
+    from demo_judge import citations
     cache = citations.load_cache(path)
     seen, todo = set(), []
     for u in units:
@@ -220,7 +216,7 @@ def main() -> None:
         summary(args.out)
         return
 
-    from JugeV1 import judge, DEFAULT_MODEL
+    from demo_judge.JugeV1 import judge, DEFAULT_MODEL
     if args.lot:
         if not args.config.exists():
             sys.exit(f"Configuration introuvable : {args.config} (chargez d'abord un lot dans l'appli)")
