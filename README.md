@@ -27,7 +27,7 @@ docker compose -f demo_judge/docker-compose.yml run --rm batch --lot --dry-run  
 npm install pptxgenjs && node slides/j1/build.js   # slides/j1/point_mi_parcours.pptx
 ```
 
-Les appels LLM du juge passent par un routeur compatible OpenAI (EuRouter par défaut, ou OpenRouter), configuré par variables d'environnement (modèle : `demo_judge/.env.example`, à copier en `demo_judge/.env` pour Docker) :
+Les appels LLM (scripts `answers/` et juge) passent par un routeur compatible OpenAI (EuRouter par défaut, ou OpenRouter), configuré par variables d'environnement (modèle : `demo_judge/.env.example`, à copier en `demo_judge/.env` pour Docker) :
 
 | Variable | Rôle | Défaut |
 |---|---|---|

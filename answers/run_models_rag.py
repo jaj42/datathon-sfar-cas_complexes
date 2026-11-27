@@ -9,7 +9,7 @@
 - Modèles sans tool calling (mistral-7b-instruct) : on appelle nous-mêmes
   `rechercher_recommandations` avec la question et on injecte les extraits (mode "rag_injecte").
 
-Usage : uv run answers/run_models_rag.py [--models m1,m2] [--limit N]
+Usage : LLM_API_KEY=... uv run answers/run_models_rag.py [--models m1,m2] [--limit N]
 Sortie : answers/generated/llm_answers_rag.jsonl (reprise automatique).
 """
 import argparse
@@ -25,7 +25,8 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from run_models import API_KEY, API_URL, EXTRA_PARAMS, MODELS, NO_SYSTEM_ROLE, parse_questions  # noqa: E402
+from run_models import (API_KEY, API_URL, EXTRA_PARAMS, MODELS, NO_SYSTEM_ROLE,  # noqa: E402
+                        parse_questions, require_api_key)
 
 OUT = Path(__file__).resolve().parent / "generated" / "llm_answers_rag.jsonl"
 MCP_URL = "https://sfar-rag.fly.dev/mcp"
@@ -134,6 +135,7 @@ async def main():
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
+    require_api_key()
 
     records = parse_questions()[: args.limit] if args.limit else parse_questions()
     done = set()

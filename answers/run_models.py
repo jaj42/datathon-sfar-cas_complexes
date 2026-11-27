@@ -4,7 +4,8 @@
 # ///
 """Pose les 90 questions (3 RFE x 3 versions x 10) à plusieurs petits LLM via EuRouter.
 
-Usage : uv run answers/run_models.py [--models m1,m2] [--limit N]
+Usage : LLM_API_KEY=... uv run answers/run_models.py [--models m1,m2] [--limit N]
+(LLM_BASE_URL : routeur compatible OpenAI, défaut EuRouter.)
 Sorties : answers/generated/questions.jsonl, answers/generated/llm_answers.jsonl (reprise automatique).
 """
 import argparse
@@ -22,9 +23,15 @@ import httpx
 ROOT = Path(__file__).resolve().parent.parent
 QDIR = ROOT / "questions"
 OUT = Path(__file__).resolve().parent / "generated"
-API_URL = "https://api.eurouter.ai/api/v1/chat/completions"
-# Clé temporaire du datathon (exposition acceptée).
-API_KEY = os.environ.get("EUROUTER_API_KEY", "eur_lLjXxC629hmP.aVNk2LNPzIaABrduBqe5V4TfBTLU6sox")
+BASE_URL = os.environ.get("LLM_BASE_URL") or "https://api.eurouter.ai/api/v1"
+API_URL = BASE_URL.rstrip("/") + "/chat/completions"
+API_KEY = os.environ.get("LLM_API_KEY", "")
+
+
+def require_api_key() -> None:
+    if not API_KEY:
+        raise SystemExit("LLM_API_KEY absente : définir la clé d'API du routeur LLM "
+                         "(et LLM_BASE_URL si ce n'est pas EuRouter).")
 
 MODELS = [
     "ministral-3-3b",
@@ -130,6 +137,7 @@ def main():
             if (m, r["rfe"], r["version"], r["qid"]) not in done]
     print(f"{len(jobs)} appels à faire ({len(done)} déjà faits)")
     lock = threading.Lock()
+    require_api_key()
     headers = {"Authorization": f"Bearer {API_KEY}"}
     with httpx.Client(headers=headers, timeout=180) as client, \
             open(out_path, "a", encoding="utf-8") as fout, \
