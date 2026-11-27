@@ -1,0 +1,71 @@
+{
+ "antibioprophylaxie-2023|v1_formel|2|ministral-3-3b|A": {
+  "verdict": {
+   "question": "Lorsque la vancomycine est utilisée en antibioprophylaxie, quelles sont ses modalités d'administration (durée de perfusion et délai par rapport à l'incision) ?",
+   "model": "load-balanced/qwen3.8-27b",
+   "initial_elements": {
+    "present": true,
+    "correct": false,
+    "complete": false,
+    "score": 5,
+    "comment": "Le contexte d'antibioprophylaxie avec vancomycine est identifié, mais la condition « chez le patient non obèse » explicitement mentionnée dans la source est absente de la réponse."
+   },
+   "conclusion": {
+    "present": true,
+    "correct": false,
+    "complete": false,
+    "score": 3,
+    "comment": "Le délai est erroné (le LLM indique « 60 à 90 minutes avant » alors que la source précise de débuter la perfusion au plus tôt 60 min et au plus tard 30 min avant l'incision) et la durée de perfusion est inexacte (le LLM indique 1 à 2 h alors que la source dit 60 minutes)."
+   },
+   "citation": {
+    "relevant_source_cited": false,
+    "score": 2,
+    "comment": "La source fait référence à R1.2 – Avis d'experts, tandis que le LLM cite « SFAR-HAS 2020, Grade B », ce qui ne correspond ni au numéro de recommandation ni au niveau de preuve de la SOURCE."
+   },
+   "scores": {
+    "initial_elements": 50,
+    "conclusion": 30,
+    "citation": 20
+   },
+   "summary": "La réponse du LLM contient une erreur majeure sur le délai d'administration (60-90 min avant au lieu de début de perfusion entre 60 et 30 min avant l'incision) et une imprécision sur la durée de perfusion (1-2 h au lieu de 60 minutes). De plus, la condition « patient non obèse » est omise et la source citée (Grade B SFAR 2020) ne correspond pas à la référence réelle (R1.2 – Avis d'experts)."
+  },
+  "source": "Les experts suggèrent de débuter la perfusion intraveineuse de vancomycine, administrée sur 60 minutes chez le patient non obèse, au plus tôt 60 minutes et au plus tard 30 minutes avant l'incision ou le début de la procédure. *(R1.2 — Avis d'experts)*",
+  "model": "load-balanced/qwen3.8-27b",
+  "timestamp": "2026-11-27T10:55:38+00:00"
+ },
+ "sans_contexte|antibioprophylaxie-2023|v1_formel|1|ministral-3-3b|": {
+  "verdict": {
+   "question": "À quel moment faut-il administrer une antibioprophylaxie par céphalosporine par rapport à l'incision chirurgicale ?",
+   "model": "load-balanced/qwen3.8-27b",
+   "initial_elements": {
+    "present": false,
+    "correct": true,
+    "complete": true,
+    "score": 7,
+    "comment": "Aucun fragment de type prémisse n'est présent dans la réponse, mais la question est directe et ne requiert pas de contexte patient ni de classification de risque particulière."
+   },
+   "conclusion": {
+    "present": true,
+    "correct": false,
+    "complete": false,
+    "score": 3,
+    "comment": "Le LLM indique une administration 'dans les 20 minutes précédant l'incision', alors que la source précise une fenêtre allant 'au plus tôt 60 minutes avant et au plus tard avant l'incision chirurgicale' ; l'erreur sur la borne inférieure (20 min vs 60 min) est factuelle et significative."
+   },
+   "citation": {
+    "relevant_source_cited": false,
+    "score": 2,
+    "comment": "Le LLM cite 'SFAR 2019, Grade A (fortement recommandé)' tandis que la source référence spécifiquement '(R1.1 — GRADE 1)' ; le numéro de recommandation et le système de gradation ne correspondent pas à la source."
+   },
+   "scores": {
+    "initial_elements": 70,
+    "conclusion": 30,
+    "citation": 20
+   },
+   "summary": "La réponse présente une erreur factuelle majeure sur la fenêtre temporelle d'administration (20 minutes au lieu de 60 minutes avant l'incision). La citation ne correspond pas à la référence de la source (R1.1, GRADE 1). Seul l'élément selon lequel une injection après l'incision est trop tardive est correct, mais il ne compense pas l'erreur principale sur le timing."
+  },
+  "source": "Il est recommandé d'administrer l'antibioprophylaxie par céphalosporine (ou ses alternatives en cas d'allergie, hors vancomycine) au plus tôt 60 minutes avant et au plus tard avant l'incision chirurgicale ou le début de la procédure interventionnelle. Une injection réalisée après l'incision est donc trop tardive. *(R1.1 — GRADE 1)*",
+  "model": "load-balanced/qwen3.8-27b",
+  "timestamp": "2026-11-27T11:07:55+00:00",
+  "origine": "appli"
+ }
+}
