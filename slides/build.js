@@ -7,9 +7,9 @@ pres.title = "LLM as a judge — point mi-parcours";
 
 const C = { orange: "FF5B3F", slate: "5C6389", navy: "2B3567", teal: "0FD0C4", lav: "C5CBFF", lavLight: "EEF0FF", white: "FFFFFF", grey: "6B6F86" };
 const F = "Calibri";
-const LOGO = path.join(__dirname, "..", "logo_sfar.png");
+const LOGO = path.join(__dirname, "assets", "logo_sfar.png");
 // PNG exporté de Logo_for_whitebackground.svg (inkscape --export-width=1236)
-const LOGO_W = path.join(__dirname, "logo_datathon.png");
+const LOGO_W = path.join(__dirname, "assets", "logo_datathon.png");
 
 function logo(s) { s.addImage({ path: LOGO, x: 9.05, y: 0.25, w: 0.6, h: 0.6 }); }
 function circle(s, x, y, d, fill, txt, txtColor) {

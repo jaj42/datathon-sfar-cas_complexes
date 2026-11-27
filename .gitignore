@@ -1,0 +1,5 @@
+Data/
+.claude/settings.local.json
+__pycache__/
+*.log
+node_modules/
