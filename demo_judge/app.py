@@ -483,8 +483,41 @@ def validation_counts(avis: pd.DataFrame) -> dict[str, set]:
     return out
 
 
-def pick_next(v: str, groups: dict, mine: set, counts: dict, target: int, exclude: str | None,
-              verdicts: dict) -> str | None:
+def disagreements(avis: pd.DataFrame) -> dict[str, list[str]]:
+    """Réponses sur lesquelles les validateurs ne sont pas d'accord entre eux.
+    Points comparés : contexte et conclusion (avis sur la réponse), puis, pour chaque juge,
+    citation et accord global. Les notes 0-10 ne sont pas prises en compte."""
+    out: dict[str, list[str]] = {}
+    if avis.empty:
+        return out
+    df = avis.copy()
+    df["rid"] = df["reponse_id"].where(df["reponse_id"] != "", df["reponse"].str.split("@@").str[0])
+    for rid, g in df.groupby("rid"):
+        if g["validateur"].nunique() < 2:
+            continue
+        reasons = []
+        per_val = g.drop_duplicates("validateur")
+        for col, lab in (("h_contexte", "contexte"), ("h_conclusion_correcte", "conclusion")):
+            vals = {x for x in per_val[col] if x}
+            if len(vals) > 1:
+                reasons.append(lab)
+        for jm, gj in g.groupby("juge_model"):
+            for col, lab in (("accord_ci_cited", "citation"), ("accord_global", "accord global")):
+                vals = {x for x in gj[col] if x in ACCORD}
+                if len(vals) > 1:
+                    reasons.append(f"{lab} ({short_judge(jm)})")
+        if reasons:
+            out[rid] = reasons
+    return out
+
+
+def needed(akey: str, k: int, dis: dict, tiebreak: bool) -> int:
+    """Nombre de validations visé : k, ou k + 1 (tiers avis) si les validateurs divergent."""
+    return k + 1 if (tiebreak and k and akey in dis) else k
+
+
+def pick_next(v: str, groups: dict, mine: set, counts: dict, target, exclude: str | None,
+              verdicts: dict, dis: dict | None = None) -> str | None:
     """Tirage au sort de la prochaine réponse : parmi celles que je n'ai pas validées et qui ont
     moins de `target` validations, priorité aux verdicts prêts, puis aux réponses déjà validées
     par un autre (pour atteindre vite 2 avis), en évitant celles ouvertes par un autre validateur."""
@@ -493,14 +526,17 @@ def pick_next(v: str, groups: dict, mine: set, counts: dict, target: int, exclud
     def todo(k):
         return k != exclude and not all(u["key"] in mine for u in groups[k][1])
 
-    cands = [k for k in groups if todo(k) and len(counts.get(k, ())) < target]
+    tgt = target if callable(target) else (lambda _k: target)
+    dis = dis or {}
+    cands = [k for k in groups if todo(k) and len(counts.get(k, ())) < tgt(k)]
     if not cands:
         return None
     free = [k for k in cands if k not in busy] or cands
 
     def prio(k):
         ready = all(u["key"] in verdicts for u in groups[k][1])
-        return (ready, len(counts.get(k, ())))
+        # priorité : verdicts prêts, puis tiers avis demandés (désaccord), puis réponses déjà vues
+        return (ready, k in dis, len(counts.get(k, ())))
 
     best = max(prio(k) for k in free)
     return random.choice([k for k in free if prio(k) == best])
@@ -700,10 +736,16 @@ def draw_sidebar(avis: pd.DataFrame) -> None:
             k = int(cfg.get("par_reponse") or 0)
             if k and cfg.get("file_attente", True):
                 cnt = validation_counts(avis)
+                dis = disagreements(avis)
+                tb = cfg.get("tiers_avis", True)
                 akeys = {a["akey"] for _, a in units}
-                full = sum(1 for a in akeys if len(cnt.get(a, ())) >= k)
+                full = sum(1 for a in akeys if len(cnt.get(a, ())) >= needed(a, k, dis, tb))
                 st.progress(full / max(1, len(akeys)),
-                            text=f"Réponses validées par {k} validateurs : {full}/{len(akeys)}")
+                            text=f"Réponses terminées ({k} avis, {k + 1} si désaccord) : {full}/{len(akeys)}")
+                if tb:
+                    d_all = [a for a in akeys if a in dis]
+                    wait = sum(1 for a in d_all if len(cnt.get(a, ())) < k + 1)
+                    st.caption(f"⚖️ Désaccords entre validateurs : {len(d_all)} · tiers avis en attente : {wait}")
                 if v:
                     st.caption(f"{v} : {sum(1 for a in akeys if v in cnt.get(a, ()))} réponses validées")
             elif v:
@@ -780,10 +822,16 @@ def draw_evaluation(avis_all: pd.DataFrame) -> None:
         gkeys.sort(key=lambda k: (_h(items[groups[k][0]]["id"]), _h(k)))
     n = len(gkeys)
     counts = validation_counts(avis)
+    dis = disagreements(avis)
+    tiebreak = bool(cfg.get("tiers_avis", True))
+
+    def _target(k: str) -> int:
+        return needed(k, k_rep, dis, tiebreak)
 
     def _next_q() -> None:
         """File d'attente : tirage au sort de la prochaine réponse à évaluer."""
-        k = pick_next(v, groups, mine, counts, k_rep, ss.get("cur_key"), ss.verdicts)
+        k = pick_next(v, groups, mine, counts, _target, ss.get("cur_key"), ss.verdicts,
+                      dis if tiebreak else {})
         if k:
             ss.cur_key = k
             ss.uidx = gkeys.index(k)
@@ -864,9 +912,13 @@ def draw_evaluation(avis_all: pd.DataFrame) -> None:
     if queue:
         nval = len(counts.get(ans["akey"], ()))
         others = locked_by_others(v)
-        st.caption(f"🎲 Attribution par tirage au sort · cette réponse a déjà {nval}/{k_rep} "
+        st.caption(f"🎲 Attribution par tirage au sort · cette réponse a déjà {nval}/{_target(ans['akey'])} "
                    "validation(s)" + (" · ⚠️ un autre validateur l'a ouverte" if ans["akey"] in others
                                        else ""))
+        if tiebreak and ans["akey"] in dis and v not in counts.get(ans["akey"], ()):
+            # on ne dit pas sur quoi ils divergent, pour ne pas orienter le tiers avis
+            st.info("⚖️ Tiers avis demandé : les validateurs précédents ne sont pas d'accord sur cette "
+                    "réponse. Évaluez-la normalement, sans chercher à départager.")
     meta = item.get("meta", {})
 
     # --- Question et réponse ---------------------------------------------
@@ -1228,6 +1280,10 @@ def draw_configuration() -> None:
                 "celles déjà vues par un autre ; une réponse ouverte par quelqu'un n'est pas proposée "
                 "à un autre. Décoché : répartition fixe entre validateurs.",
                 value=bool(cfg.get("file_attente", True)))
+            tiers = st.checkbox(
+                "Tiers avis automatique : si les validateurs d'une réponse ne sont pas d'accord "
+                "(contexte, conclusion, citation ou accord global), la réponse est proposée en priorité "
+                "à un validateur de plus.", value=bool(cfg.get("tiers_avis", True)))
             if st.form_submit_button("💾 Enregistrer", type="primary"):
                 js = list(dict.fromkeys(x.strip() for x in models_txt.splitlines() if x.strip()))
                 js = js or [DEFAULT_MODEL]
@@ -1237,7 +1293,8 @@ def draw_configuration() -> None:
                                + " — ses verdicts échoueront tant qu'il n'est pas disponible.")
                 cfg.update(juges=js, model=js[0], theme=theme,
                            masquer_systeme=masquer_sys, par_reponse=int(par_rep),
-                           ordre_par_validateur=ordre, file_attente=file_att)
+                           ordre_par_validateur=ordre, file_attente=file_att,
+                           tiers_avis=tiers)
                 save_config(cfg)
                 st.success("Enregistré.")
         st.caption(f"Passerelle : `{os.environ.get('OPENAI_BASE_URL', '(non définie)')}`")
@@ -1543,6 +1600,32 @@ def draw_aggregation(avis_all: pd.DataFrame) -> None:
     for c in ("accord_global_pct", "propositions_acceptees_pct"):
         t[c] = (100 * t[c]).round(1)
     st.dataframe(t, hide_index=True, width="stretch")
+
+    dis = disagreements(df)
+    if dis:
+        st.subheader("Désaccords entre validateurs et tiers avis")
+        cnt = validation_counts(df)
+        k = int(ss.cfg.get("par_reponse") or 2)
+        rows = []
+        for rid, reasons in dis.items():
+            g = df[(df["reponse_id"] == rid) | (df["reponse"].str.split("@@").str[0] == rid)]
+            per_val = g.drop_duplicates("validateur")
+            maj = {}
+            for col, lab in (("h_contexte", "contexte"), ("h_conclusion_correcte", "conclusion")):
+                vc = per_val[col][per_val[col] != ""].value_counts()
+                if len(vc) and (len(vc) == 1 or vc.iloc[0] > vc.iloc[1]):
+                    maj[lab] = vc.index[0]
+            n = len(cnt.get(rid, ()))
+            rows.append({"réponse": rid, "points de désaccord": ", ".join(reasons), "validations": n,
+                         "statut": "tiers avis fait" if n >= k + 1 else "tiers avis en attente",
+                         "majorité contexte": maj.get("contexte", "—"),
+                         "majorité conclusion": maj.get("conclusion", "—")})
+        tab = pd.DataFrame(rows).sort_values(["statut", "validations"], ascending=[False, True])
+        st.dataframe(tab, hide_index=True, width="stretch")
+        st.caption(f"{len(rows)} réponses avec désaccord · {sum(r['validations'] >= k + 1 for r in rows)} "
+                   "départagées par un tiers avis. Les notes 0-10 ne comptent pas comme désaccord.")
+        st.download_button("⬇️ Télécharger les désaccords (CSV)", tab.to_csv(index=False).encode("utf-8"),
+                           file_name="desaccords_validateurs.csv", mime="text/csv")
 
     st.subheader("Accord entre validateurs")
     vals = sorted(df["validateur"].unique())
